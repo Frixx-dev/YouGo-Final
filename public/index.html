@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouGo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="logo.png">
+</head>
+<body>
+    <div id="loadingBar"></div>
+
+    <header>
+        <div class="logo" onclick="showSection('feed')">YouGo</div>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search..." oninput="searchVideos()">
+        </div>
+        <div class="nav-actions">
+            <button onclick="toggleModal()" class="btn-main">+ Upload</button>
+            <button onclick="toggleAdmin()" style="background:none; border:none; cursor:pointer; font-size:20px;">⚙️</button>
+            <div id="authBtn" onclick="openAuth()">Login</div>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <aside class="sidebar">
+    <button onclick="showSection('feed')" class="side-btn">🏠 Home</button>
+    <button onclick="window.location.href='shorts.html'" class="side-btn" style="color:#007BFF; font-weight:bold;">⚡ Shorts</button>
+    <hr>
+    <button onclick="showSection('profile')" class="side-btn">👤 Profile</button>
+
+    <!-- Discord Small Banner Ad -->
+    <a href="https://discord.gg/hXAbkfvhqM" target="_blank" style="text-decoration:none; display:block; margin-top:15px;">
+      <div style="
+        width:300px;
+        height:100px;
+        background:#111;
+        color:white;
+        padding:8px;
+        border-radius:10px;
+        display:flex;
+        align-items:center;
+        justify-content:flex-start;
+        font-family:sans-serif;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+        transition: transform 0.2s ease-in-out;
+        cursor:pointer;
+      "
+      onmouseover="this.style.transform='scale(1.05)'" 
+      onmouseout="this.style.transform='scale(1)'">
+
+        <!-- GIF on the left -->
+        <img src="discord.gif" style="height:84px; border-radius:8px; margin-right:8px;">
+
+        <!-- Text + Button on the right -->
+        <div style="flex:1;">
+          <div style="font-weight:bold; font-size:14px; margin-bottom:4px;">
+            Join the 100K Discord Experiment
+          </div>
+          <div style="
+            background:#5865F2;
+            padding:4px 6px;
+            border-radius:6px;
+            font-size:12px;
+            text-align:center;
+            font-weight:bold;
+            width:fit-content;
+            color:white;
+          ">
+            JOIN NOW
+          </div>
+        </div>
+
+      </div>
+    </a>
+</aside>
+
+        <main class="content">
+            <section id="feedSection">
+                <div class="video-grid" id="mainGrid"></div>
+            </section>
+
+            <section id="profileSection" style="display:none;">
+                <div class="profile-card">
+                    <div style="display:flex; align-items:center; gap:25px;">
+                        <div id="profPicContainer" style="border-radius:50%; transition:0.3s;">
+                            <img id="profPic" src="https://via.placeholder.com/100" style="width:120px; height:120px; border-radius:50%; object-fit:cover;">
+                        </div>
+                        <div>
+                            <h2 id="profNameDisplay">Guest</h2>
+                            <p id="profBio">No bio yet.</p>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <button class="btn-main" onclick="toggleEditModal()">Edit Profile</button>
+                        <button class="btn-delete" onclick="deleteAccount()" style="margin-left:10px;">Delete Account</button>
+                        <button onclick="logout()" style="border:none; background:none; color:gray; cursor:pointer; margin-left:10px;">Logout</button>
+                    </div>
+                    <hr>
+                    <div class="video-grid" id="profileGrid"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-card">
+            <h2>Join YouGo</h2>
+            <input type="text" id="authName" placeholder="Username">
+            <input type="password" id="authPass" placeholder="Password">
+            <button class="btn-main" onclick="handleAuth()">Confirm</button>
+            <button onclick="closeModals()" style="background:none; border:none; color:gray;">Close</button>
+        </div>
+    </div>
+
+    <div id="uploadModal" class="modal-overlay">
+        <div class="modal-card">
+            <h2>Upload Video</h2>
+            <form id="uploadForm">
+                <input type="text" id="vidTitle" placeholder="Title" required>
+                <select id="vidType">
+                    <option value="video">Long Video</option>
+                    <option value="short">Short</option>
+                    <option value="story">Story (24h)</option>
+                </select>
+                <input type="file" id="vidFile" accept="video/*" required>
+                <button type="submit" class="btn-main">Publish</button>
+                <button type="button" onclick="closeModals()">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-card">
+            <h2>Customize Profile</h2>
+            <input type="text" id="editPic" placeholder="Profile Pic URL">
+            <textarea id="editBio" placeholder="Bio"></textarea>
+            <button class="btn-main" onclick="saveProfileChanges()">Save</button>
+            <button onclick="toggleEditModal()">Cancel</button>
+        </div>
+    </div>
+
+    <div id="adminPanel">
+        <h4>YouGo Terminal</h4>
+        <input type="text" id="adminCmd" placeholder="Type /verify Name..." onkeydown="if(event.key==='Enter') runCommand()">
+        <p style="color:#666; font-size:10px; margin-top:10px;">Commands: /verify Name, /ban Name</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

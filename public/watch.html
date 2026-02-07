@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Watching - YouGo</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .watch-container { display: flex; padding: 20px 5%; gap: 30px; max-width: 1400px; margin: auto; }
+        .main-content { flex: 3; }
+        .sidebar { flex: 1; }
+        
+        #player { width: 100%; border-radius: 12px; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .video-meta { margin-top: 20px; border-bottom: 1px solid #ddd; padding-bottom: 20px; }
+        .video-meta h1 { margin: 0; font-size: 24px; color: #111; }
+        .uploader-info { display: flex; align-items: center; margin-top: 15px; font-weight: bold; color: #007BFF; }
+
+        .comment-input-area { margin-top: 25px; display: flex; gap: 10px; }
+        .comment-input-area input { flex: 1; }
+        .comment-list { margin-top: 20px; }
+        .comment-item { background: #fff; padding: 12px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; }
+        .comment-item b { color: #007BFF; display: block; margin-bottom: 4px; }
+
+        .side-card { display: flex; gap: 12px; margin-bottom: 15px; cursor: pointer; text-decoration: none; color: inherit; }
+        .side-card video { width: 140px; aspect-ratio: 16/9; border-radius: 8px; background: #000; flex-shrink: 0; }
+        .side-card h4 { margin: 0; font-size: 14px; color: #222; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">YouGo</div>
+    </header>
+
+    <div class="watch-container">
+        <div class="main-content">
+            <video id="player" controls autoplay></video>
+            
+            <div class="video-meta">
+                <h1 id="vidTitle">Loading...</h1>
+                <div class="uploader-info" id="vidUploader"></div>
+            </div>
+
+            <div class="comments-section">
+                <h3>Comments</h3>
+                <div class="comment-input-area">
+                    <input type="text" id="commInput" placeholder="Add a public comment...">
+                    <button class="btn-main" style="width: 100px;" onclick="addComment()">Post</button>
+                </div>
+                <div id="commList" class="comment-list"></div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <h3>Up Next</h3>
+            <div id="sideSuggestions"></div>
+        </div>
+    </div>
+
+    <script>
+        let db = {};
+        const params = new URLSearchParams(window.location.search);
+        const currentFileName = params.get('v');
+
+        async function initWatch() {
+            const res = await fetch('/api/db');
+            db = await res.json();
+            
+            const video = db.videos.find(v => v.fileName === currentFileName);
+            if (!video) {
+                alert("Video not found!");
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Set Video Info
+            document.title = video.title + " - YouGo";
+            document.getElementById('player').src = `uploads/${video.fileName}`;
+            document.getElementById('vidTitle').innerText = video.title;
+            document.getElementById('vidUploader').innerText = "👤 " + video.uploaderName;
+
+            renderComments(video);
+            renderSidebar();
+        }
+
+        function renderComments(video) {
+            const list = document.getElementById('commList');
+            list.innerHTML = '';
+            if (!video.comments) video.comments = [];
+            
+            [...video.comments].reverse().forEach(c => {
+                list.innerHTML += `<div class="comment-item"><b>${c.user}</b> ${c.text}</div>`;
+            });
+        }
+
+        async function addComment() {
+            const user = JSON.parse(localStorage.getItem('session'));
+            const text = document.getElementById('commInput').value.trim();
+            
+            if (!user) return alert("Login to comment!");
+            if (!text) return;
+
+            const video = db.videos.find(v => v.fileName === currentFileName);
+            if (!video.comments) video.comments = [];
+            
+            video.comments.push({ user: user.name, text: text });
+
+            // Save to PC
+            await fetch('/api/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(db)
+            });
+
+            document.getElementById('commInput').value = '';
+            renderComments(video);
+        }
+
+        function renderSidebar() {
+            const side = document.getElementById('sideSuggestions');
+            // Show all videos EXCEPT the one we are watching
+            db.videos.filter(v => v.fileName !== currentFileName).forEach(v => {
+                const card = document.createElement('a');
+                card.className = 'side-card';
+                card.href = `watch.html?v=${v.fileName}`;
+                card.innerHTML = `
+                    <video src="uploads/${v.fileName}#t=0.5"></video>
+                    <div>
+                        <h4>${v.title}</h4>
+                        <small style="color:gray">${v.uploaderName}</small>
+                    </div>
+                `;
+                side.appendChild(card);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initWatch);
+    </script>
+</body>
+</html>

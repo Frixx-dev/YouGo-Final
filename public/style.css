@@ -1,0 +1,250 @@
+/* --- 1. CORE BRANDING --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: #f9f9f9;
+    color: #0f0f0f;
+}
+
+/* --- 2. HEADER & NAVIGATION --- */
+header {
+    background: #ffffff;
+    height: 60px;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 2px solid #007BFF; /* Brand Blue */
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #007BFF;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+}
+
+.search-container input {
+    width: 450px;
+    padding: 8px 16px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    outline: none;
+    background: #f1f1f1;
+}
+
+.search-container input:focus {
+    border: 1px solid #007BFF;
+    background: #fff;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#authBtn {
+    font-weight: bold;
+    color: #007BFF;
+    cursor: pointer;
+    padding: 8px 15px;
+}
+
+/* --- 3. LAYOUT & SIDEBAR --- */
+.main-layout {
+    display: flex;
+}
+
+.sidebar {
+    width: 240px;
+    background: #fff;
+    height: calc(100vh - 60px);
+    position: sticky;
+    top: 60px;
+    padding: 15px;
+}
+
+.side-btn {
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    background: none;
+    text-align: left;
+    font-size: 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-bottom: 5px;
+    transition: 0.2s;
+}
+
+.side-btn:hover {
+    background: #e7f3ff;
+    color: #007BFF;
+}
+
+/* --- 4. CONTENT & VIDEO GRID --- */
+.content {
+    flex: 1;
+    padding: 24px;
+}
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.video-card {
+    background: transparent;
+    cursor: pointer;
+}
+
+.video-card video {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #000;
+    transition: transform 0.2s;
+}
+
+.video-card:hover video {
+    transform: scale(1.02);
+}
+
+/* --- 5. BUTTONS (THE DELETE BUTTON IS HERE) --- */
+.btn-main {
+    background: #007BFF;
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-main:hover {
+    background: #0056b3;
+}
+
+/* Specific Delete Button on Video Cards */
+.btn-delete-small {
+    background: white;
+    color: #ff4d4d;
+    border: 1.5px solid #ff4d4d;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-block;
+}
+
+.btn-delete-small:hover {
+    background: #ff4d4d;
+    color: white;
+}
+
+/* Delete Account Button in Profile */
+.btn-delete {
+    background: transparent;
+    color: #ff4d4d;
+    border: 1px solid #ff4d4d;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* --- 6. MODALS --- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-card {
+    background: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+.modal-card input, .modal-card select, .modal-card textarea {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+}
+
+/* --- 7. STORY RING & PROFILE --- */
+#profPicContainer {
+    display: inline-block;
+    border-radius: 50%;
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* --- 8. ADMIN TERMINAL --- */
+#adminPanel {
+    display: none;
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    background: #111;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #007BFF;
+    z-index: 9999;
+    width: 280px;
+    box-shadow: 0 0 20px rgba(0, 123, 255, 0.3);
+}
+
+#adminCmd {
+    width: 100%;
+    background: #000;
+    border: 1px solid #333;
+    color: #00FF00;
+    padding: 10px;
+    border-radius: 5px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 13px;
+}
+
+/* --- 9. MISC --- */
+#loadingBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: #007BFF;
+    width: 0;
+    opacity: 0;
+    transition: 0.4s;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #eee;
+    margin: 20px 0;
+}

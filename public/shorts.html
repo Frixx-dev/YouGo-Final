@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>YouGo Shorts</title>
+    <style>
+        body { background: #000; margin: 0; color: white; font-family: Arial, sans-serif; overflow: hidden; }
+        .shorts-wrapper { height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .video-container { width: 420px; height: 92vh; background: #111; position: relative; border-radius: 12px; overflow: hidden; }
+        video { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+        .side-actions { position: absolute; right: 15px; bottom: 100px; display: flex; flex-direction: column; gap: 20px; z-index: 5; }
+        .action { cursor: pointer; text-align: center; font-size: 12px; }
+        .icon-circle { background: rgba(255,255,255,0.2); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .bottom-info { position: absolute; bottom: 20px; left: 15px; width: 85%; z-index: 5; }
+        .user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .sub-btn { background: white; color: black; border: none; padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+        .close { position: absolute; top: 20px; left: 20px; font-size: 28px; color: white; text-decoration: none; z-index: 10; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="close">✕</a>
+    <div class="shorts-wrapper">
+        <div class="video-container">
+            <video id="player" autoplay loop onclick="this.paused ? this.play() : this.pause()"></video>
+            <div class="bottom-info">
+                <div class="user-row">
+                    <img id="uPic" src="" style="width:36px; height:36px; border-radius:50%;">
+                    <b id="uName">@user</b>
+                    <button id="subBtn" class="sub-btn" onclick="subscribeFromShorts()">Subscribe</button>
+                </div>
+                <div id="vTitle" style="font-size: 15px;">Title</div>
+            </div>
+            <div class="side-actions">
+                <div class="action" onclick="toggleLike(this)"><div class="icon-circle">🤍</div><span id="vViews">0</span></div>
+                <div class="action"><div class="icon-circle">💬</div><span>Chat</span></div>
+                <div class="action" onclick="nextShort()"><div class="icon-circle">⬇️</div><span>Next</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let db = { videos: [], users: [] };
+        let currentIdx = -1;
+        let currentUser = JSON.parse(localStorage.getItem('session'));
+
+        function formatNum(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num || 0;
+        }
+
+        async function load() {
+            const res = await fetch('/api/db');
+            db = await res.json();
+            nextShort();
+        }
+
+        function nextShort() {
+            const shorts = db.videos.filter(v => v.type === 'short');
+            if(shorts.length === 0) return;
+            currentIdx = (currentIdx + 1) % shorts.length;
+            showShort(shorts[currentIdx]);
+        }
+
+        function prevShort() {
+            const shorts = db.videos.filter(v => v.type === 'short');
+            if(shorts.length === 0) return;
+            currentIdx = (currentIdx - 1 + shorts.length) % shorts.length;
+            showShort(shorts[currentIdx]);
+        }
+
+        function showShort(vid) {
+            const u = db.users.find(x => x.name === vid.uploaderName) || {};
+            document.getElementById('player').src = 'uploads/' + vid.fileName;
+            document.getElementById('uName').innerText = '@' + vid.uploaderName;
+            document.getElementById('uPic').src = u.pic || "https://via.placeholder.com/36";
+            document.getElementById('vTitle').innerText = vid.title;
+            document.getElementById('vViews').innerText = formatNum(vid.views);
+            
+            const subBtn = document.getElementById('subBtn');
+            subBtn.style.display = (currentUser && currentUser.name === vid.uploaderName) ? 'none' : 'block';
+        }
+
+        // SCROLL NAVIGATION
+        window.addEventListener('wheel', (e) => { e.deltaY > 0 ? nextShort() : prevShort(); });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === "ArrowDown") nextShort();
+            if (e.key === "ArrowUp") prevShort();
+        });
+
+        function toggleLike(btn) {
+            const icon = btn.querySelector('.icon-circle');
+            icon.innerText = icon.innerText === '🤍' ? '❤️' : '🤍';
+        }
+
+        async function subscribeFromShorts() {
+            if(!currentUser) return alert("Login first!");
+            const shorts = db.videos.filter(v => v.type === 'short');
+            const target = db.users.find(u => u.name === shorts[currentIdx].uploaderName);
+            if(target && target.name !== currentUser.name) {
+                target.subscribers = (target.subscribers || 0) + 1;
+                await fetch('/api/save', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(db)});
+                alert("Subscribed!");
+            }
+        }
+        load();
+    </script>
+</body>
+</html>
